@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyVibe - Authentication</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .auth-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .auth-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .auth-body {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+            margin-top: 15px;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-error {
+            background-color: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .alert-success {
+            background-color: #efe;
+            color: #363;
+            border: 1px solid #cfc;
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #e1e5e9;
+        }
+
+        .form-footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .user-info {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                margin: 10px;
+            }
+            
+            .auth-body {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Form -->
+    <div id="loginForm" class="auth-container">
+        <div class="auth-header">
+            <h1>StudyVibe</h1>
+            <p>Welcome back! Please sign in to your account</p>
+        </div>
+        <div class="auth-body">
+            <div id="loginAlert"></div>
+            <form id="loginFormElement">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Sign In</button>
+                <button type="button" class="btn btn-secondary" onclick="showRegisterForm()">
+                    Create New Account
+                </button>
+            </form>
+            <div class="form-footer">
+                <a href="#" onclick="showForgotPassword()">Forgot your password?</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Form -->
+    <div id="registerForm" class="auth-container hidden">
+        <div class="auth-header">
+            <h1>Join StudyVibe</h1>
+            <p>Create your account and start your learning journey</p>
+        </div>
+        <div class="auth-body">
+            <div id="registerAlert"></div>
+            <form id="registerFormElement">
+                <div class="form-group">
+                    <label for="registerFullName">Full Name</label>
+                    <input type="text" id="registerFullName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerUsername">Username</label>
+                    <input type="text" id="registerUsername" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email Address</label>
+                    <input type="email" id="registerEmail" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Account</button>
+                <button type="button" class="btn btn-secondary" onclick="showLoginForm()">
+                    Already have an account?
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="userDashboard" class="user-info hidden">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <h2 id="userName">Welcome!</h2>
+        <p id="userEmail"></p>
+        <p><strong>Member since:</strong> <span id="memberSince"></span></p>
+        <button class="btn btn-secondary" onclick="logout()">Sign Out</button>
+    </div>
+
+    <!-- Forgot Password Form -->
+    <div id="forgotPasswordForm" class="auth-container hidden">
+        <div class="auth-header">
+            <h1>Reset Password</h1>
+            <p>Enter your email to receive reset instructions</p>
+        </div>
+        <div class="auth-body">
+            <div id="forgotAlert"></div>
+            <form id="forgotPasswordFormElement">
+                <div class="form-group">
+                    <label for="forgotEmail">Email Address</label>
+                    <input type="email" id="forgotEmail" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Send Reset Instructions</button>
+                <button type="button" class="btn btn-secondary" onclick="showLoginForm()">
+                    Back to Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is already logged in
+        checkAuthStatus();
+
+        // Login form handler
+        document.getElementById('loginFormElement').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            showLoading('loginFormElement');
+            clearAlert('loginAlert');
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert('loginAlert', 'Login successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        showUserDashboard(data.user);
+                    }, 1000);
+                } else {
+                    showAlert('loginAlert', data.error || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showAlert('loginAlert', 'Network error. Please try again.', 'error');
+            } finally {
+                hideLoading('loginFormElement');
+            }
+        });
+
+        // Register form handler
+        document.getElementById('registerFormElement').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('registerFullName').value;
+            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            showLoading('registerFormElement');
+            clearAlert('registerAlert');
+            
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ fullName, username, email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert('registerAlert', 'Account created successfully!', 'success');
+                    setTimeout(() => {
+                        showUserDashboard(data.user);
+                    }, 1000);
+                } else {
+                    let errorMessage = data.error || 'Registration failed';
+                    if (data.details && data.details.length > 0) {
+                        errorMessage = data.details.map(detail => detail.msg).join(', ');
+                    }
+                    showAlert('registerAlert', errorMessage, 'error');
+                }
+            } catch (error) {
+                showAlert('registerAlert', 'Network error. Please try again.', 'error');
+            } finally {
+                hideLoading('registerFormElement');
+            }
+        });
+
+        // Forgot password form handler
+        document.getElementById('forgotPasswordFormElement').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('forgotEmail').value;
+            
+            showLoading('forgotPasswordFormElement');
+            clearAlert('forgotAlert');
+            
+            try {
+                const response = await fetch('/api/auth/forgot-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert('forgotAlert', 'Reset instructions sent to your email!', 'success');
+                } else {
+                    showAlert('forgotAlert', data.error || 'Failed to send reset instructions', 'error');
+                }
+            } catch (error) {
+                showAlert('forgotAlert', 'Network error. Please try again.', 'error');
+            } finally {
+                hideLoading('forgotPasswordFormElement');
+            }
+        });
+
+        // Utility functions
+        function showLoginForm() {
+            hideAllForms();
+            document.getElementById('loginForm').classList.remove('hidden');
+        }
+
+        function showRegisterForm() {
+            hideAllForms();
+            document.getElementById('registerForm').classList.remove('hidden');
+        }
+
+        function showForgotPassword() {
+            hideAllForms();
+            document.getElementById('forgotPasswordForm').classList.remove('hidden');
+        }
+
+        function showUserDashboard(user) {
+            hideAllForms();
+            document.getElementById('userDashboard').classList.remove('hidden');
+            
+            // Update user info
+            document.getElementById('userAvatar').textContent = user.fullName ? user.fullName.charAt(0).toUpperCase() : user.username.charAt(0).toUpperCase();
+            document.getElementById('userName').textContent = user.fullName || user.username;
+            document.getElementById('userEmail').textContent = user.email;
+            
+            if (user.created_at) {
+                const date = new Date(user.created_at);
+                document.getElementById('memberSince').textContent = date.toLocaleDateString();
+            }
+        }
+
+        function hideAllForms() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('userDashboard').classList.add('hidden');
+            document.getElementById('forgotPasswordForm').classList.add('hidden');
+        }
+
+        function showAlert(alertId, message, type) {
+            const alertElement = document.getElementById(alertId);
+            alertElement.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        }
+
+        function clearAlert(alertId) {
+            document.getElementById(alertId).innerHTML = '';
+        }
+
+        function showLoading(formId) {
+            document.getElementById(formId).classList.add('loading');
+        }
+
+        function hideLoading(formId) {
+            document.getElementById(formId).classList.remove('loading');
+        }
+
+        async function checkAuthStatus() {
+            try {
+                const response = await fetch('/api/auth/me');
+                if (response.ok) {
+                    const data = await response.json();
+                    showUserDashboard(data.user);
+                } else {
+                    showLoginForm();
+                }
+            } catch (error) {
+                showLoginForm();
+            }
+        }
+
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+                showLoginForm();
+                // Clear any form data
+                document.querySelectorAll('form').forEach(form => form.reset());
+                // Clear alerts
+                document.querySelectorAll('[id$="Alert"]').forEach(alert => alert.innerHTML = '');
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        }
+    </script>
+</body>
+</html>

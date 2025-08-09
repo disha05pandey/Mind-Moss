@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyVibe</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .status-container {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            background-color: #f8f9fa;
+        }
+        .success {
+            color: #198754;
+        }
+        .error {
+            color: #dc3545;
+        }
+        .table-list {
+            list-style: none;
+            padding: 0;
+        }
+        .table-list li {
+            padding: 5px 10px;
+            margin: 5px 0;
+            background-color: #e9ecef;
+            border-radius: 4px;
+        }
+        .study-tools {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .study-tools h2 {
+            margin-bottom: 20px;
+        }
+        .study-tools a {
+            display: inline-block;
+            padding: 12px 24px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 10px;
+        }
+        .study-tools .timer {
+            background-color: #2563eb;
+        }
+        .study-tools .auth {
+            background-color: #16a34a;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome to StudyVibe</h1>
+    <div id="api-status" class="status-container"></div>
+    <div id="dbStatus" class="status-container"></div>
+
+    <div class="study-tools">
+        <h2>Study Tools</h2>
+        <a href="/static/timer.html" class="timer">
+            📚 Study Timer
+        </a>
+        <a href="/static/auth.html" class="auth">
+            🔐 Login / Register
+        </a>
+    </div>
+
+    <script>
+        // API Status Check
+        fetch('/api/test')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('api-status').innerHTML = `
+                    <h2>API Status</h2>
+                    <p class="success">✅ ${data.message}</p>
+                    <p>Last Check: ${new Date().toLocaleString()}</p>
+                `;
+            })
+            .catch(error => {
+                document.getElementById('api-status').innerHTML = `
+                    <h2>API Status</h2>
+                    <p class="error">❌ Error: ${error.message}</p>
+                    <p>Last Check: ${new Date().toLocaleString()}</p>
+                `;
+            });
+
+        // Database Status Check - Fixed Logic
+        fetch('/api/db-test')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                const timestamp = data.timestamp ? new Date(data.timestamp).toLocaleString() : new Date().toLocaleString();
+                const isConnected = data.status === 'success' || 
+                   data.success === true || 
+                   (data.message && data.message.includes('successful'));
+                
+                let html = `
+                    <h2>Database Status</h2>
+                    <p class="${isConnected ? 'success' : 'error'}">
+                        ${isConnected ? '✅' : '❌'} ${data.message || 'Connection status'}
+                    </p>`;
+                
+                if (isConnected && Array.isArray(data.tables)) {
+                    html += `
+                        <div class="success">
+                            <p>Available Tables: ${data.tables_count || data.tables.length}</p>
+                            <ul class="table-list">
+                                ${data.tables.map(tableName => `<li>${tableName}</li>`).join('')}
+                            </ul>
+                        </div>`;
+                }
+
+                html += `<p>Last Check: ${timestamp}</p>`;
+                document.getElementById('dbStatus').innerHTML = html;
+            })
+            .catch(error => {
+                document.getElementById('dbStatus').innerHTML = `
+                    <h2>Database Status</h2>
+                    <div class="error">
+                        <p>❌ Database Error: ${error.message}</p>
+                        <p>Last Check: ${new Date().toLocaleString()}</p>
+                    </div>
+                `;
+            });
+    </script>
+</body>
+</html>
